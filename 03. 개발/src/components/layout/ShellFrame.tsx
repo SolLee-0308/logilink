@@ -5,6 +5,8 @@ import { Sidebar, type Viewer } from "./Sidebar";
 import type { NavCountKey } from "@/config/navigation";
 import { NAV_COOKIE } from "./nav-cookie";
 import { ScrollTopButton } from "./ScrollTopButton";
+import { HelpChat } from "./HelpChat";
+import type { ChatOrg } from "@/domain/chatbot";
 import styles from "./AppShell.module.css";
 
 
@@ -17,11 +19,13 @@ export function ShellFrame({
   serverCounts,
   viewer,
   initialCollapsed,
+  help,
 }: {
   children: React.ReactNode;
   serverCounts?: Partial<Record<NavCountKey, number>>;
   viewer: Viewer;
   initialCollapsed: boolean;
+  help?: { org: ChatOrg; enabled: boolean };
 }) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const toggle = () => {
@@ -48,7 +52,8 @@ export function ShellFrame({
         </button>
       )}
       <main className={styles.main}>{children}</main>
-      <ScrollTopButton />
+      <ScrollTopButton aboveHelp={!!help} />
+      {help && <HelpChat org={help.org} enabled={help.enabled} />}
     </div>
   );
 }
