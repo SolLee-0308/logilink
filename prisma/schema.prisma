@@ -421,6 +421,18 @@ model Session {
 }
 
 /// 로그인 이력 (Append-only) — 조회 화면은 추후
+/// 도움말 챗봇 사용 횟수 — 1인 하루 한도를 세는 데만 쓴다. 질문·답변 내용은 저장하지 않는다 (2026-11-21 Sol)
+model ChatUsage {
+  userId    Int      @map("user_id")
+  /// 한국 시간 기준 날짜 (자정에 새로 셈)
+  usageDate DateTime @map("usage_date") @db.Date
+  count     Int      @default(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([userId, usageDate])
+  @@map("tb_chat_usage")
+}
+
 model LoginLog {
   id         BigInt      @id @default(autoincrement())
   at         DateTime    @default(now()) @db.Timestamptz(3)
