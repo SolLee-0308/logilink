@@ -3,7 +3,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { dashboardReady } from "@/lib/demo";
 import { NAV_COOKIE } from "@/components/layout/nav-cookie";
 import { ORG_LABEL, ROLE_META, rolesLabel } from "@/domain/master";
-import { isShipperRole } from "@/domain/permissions";
+import { isShipperRole, orgOfRoles } from "@/domain/permissions";
+import { chatEnabled } from "@/server/chatbot/service";
 import { countRejectedItemRequests, countWaitingItemRequests } from "@/server/master/queries";
 import { countApprovalWaiting } from "@/server/plans/queries";
 import { countMyRejected } from "@/server/plans/entry";
@@ -29,8 +30,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     orgLabel: `${ORG_LABEL[meta.org]} · ${me.clientName ?? me.centerName ?? ""}`,
     dashboardReady: dashboardReady(),
   };
+  // 도움말 챗봇 — 시연 사이트·API 키 없는 곳은 버튼만 보이고 '준비 중' (2026-11-21 Sol)
+  const org = orgOfRoles(me.roles);
+  const help = org ? { org, enabled: chatEnabled() } : undefined;
   return (
-    <AppShell serverCounts={{ itemRequestWaiting, itemRequestRejected, approvalWaiting, planRejected }} viewer={viewer} navCollapsed={navCollapsed}>
+    <AppShell help={help} serverCounts={{ itemRequestWaiting, itemRequestRejected, approvalWaiting, planRejected }} viewer={viewer} navCollapsed={navCollapsed}>
       {children}
     </AppShell>
   );
