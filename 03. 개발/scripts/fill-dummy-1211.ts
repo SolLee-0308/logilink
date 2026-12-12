@@ -89,7 +89,7 @@ async function main() {
   const { addLoadInput, completeLoad, departLoad, startOrderedLoad } = await import("@/server/loads/service");
   const { addRcvImage, addRcvInput, confirmRcv, startRcv } = await import("@/server/rcv/service");
   const { minExpiryDays } = await import("@/server/plans/entry");
-  type Actor = { id: number; name: string; roles: string[]; clientId: number | null; centerId: number | null };
+  type Actor = import("@/server/plans/service").PlanActor;
   type R<T> = { ok: true; data?: T } | { ok: false; code: string; error: string; fieldErrors?: unknown };
 
   const must = <T>(r: R<T>, what: string): T => {
