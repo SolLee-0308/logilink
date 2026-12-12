@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/AppShell";
-import { dashboardReady } from "@/lib/demo";
+import { dashboardReady, isDemoSite } from "@/lib/demo";
 import { NAV_COOKIE } from "@/components/layout/nav-cookie";
 import { ORG_LABEL, ROLE_META, rolesLabel } from "@/domain/master";
 import { isShipperRole, orgOfRoles } from "@/domain/permissions";
@@ -30,9 +30,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     orgLabel: `${ORG_LABEL[meta.org]} · ${me.clientName ?? me.centerName ?? ""}`,
     dashboardReady: dashboardReady(),
   };
-  // 도움말 챗봇 — 시연 사이트·API 키 없는 곳은 버튼만 보이고 '준비 중' (2026-11-21 Sol)
+  // 도움말 챗봇 — API 키 없는 곳은 버튼만 보이고 '준비 중' (2026-11-21 Sol)
+  // 시연 사이트는 외부에 주소를 공유하므로 챗봇 버튼 자체를 숨긴다 (2026-12-12 Sol)
   const org = orgOfRoles(me.roles);
-  const help = org ? { org, enabled: chatEnabled() } : undefined;
+  const help = org && !isDemoSite() ? { org, enabled: chatEnabled() } : undefined;
   return (
     <AppShell help={help} serverCounts={{ itemRequestWaiting, itemRequestRejected, approvalWaiting, planRejected }} viewer={viewer} navCollapsed={navCollapsed}>
       {children}
